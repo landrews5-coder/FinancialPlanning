@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Future Budget — NYC</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:      #1a237e;
+    --navy-lt:   #e8eaf6;
+    --purple:    #4527a0;
+    --purple-lt: #ede7f6;
+    --green:     #1b5e20;
+    --green-lt:  #e8f5e9;
+    --green-mid: #43a047;
+    --amber:     #e65100;
+    --amber-lt:  #fff3e0;
+    --red:       #b71c1c;
+    --red-lt:    #ffebee;
+    --blue-inp:  #1565c0;
+    --gray-lt:   #f5f5f5;
+    --gray-mid:  #e0e0e0;
+    --white:     #ffffff;
+    --text:      #212121;
+    --text-muted:#757575;
+    --radius:    12px;
+    --shadow:    0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: #f0f2f8;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #283593 60%, var(--purple) 100%);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+  }
+  .page-header h1 {
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.5px;
+    position: relative;
+  }
+  .page-header p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+    position: relative;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* ── META ROW ── */
+  .meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0 0;
+  }
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .meta-field label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
+  .meta-field input[type="text"] {
+    background: white;
+    border: 1.5px solid var(--gray-mid);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .meta-field input[type="text"]:focus {
+    border-color: var(--navy);
+  }
+
+  /* ── INCOME BAR ── */
+  .income-bar {
+    background: var(--green);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+  }
+  .income-bar label {
+    font-size: 15px;
+    font-weight: 600;
+    color: white;
+    flex: 1;
+    white-space: nowrap;
+  }
+  .income-bar .dollar-wrap {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    padding: 6px 14px;
+    gap: 6px;
+  }
+  .income-bar .dollar-wrap span {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+  }
+  .income-bar input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: white;
+    width: 140px;
+    text-align: right;
+  }
+  .income-bar input::placeholder { color: rgba(255,255,255,0.5); }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .meta-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .section-header {
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-header.needs  { background: var(--green); }
+  .section-header.wants  { background: var(--amber); }
+  .section-header.savings { background: var(--navy); }
+
+  .expense-row {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.15s;
+  }
+  .expense-row:last-child { border-bottom: none; }
+  .expense-row:hover { background: #fafafa; }
+  .expense-row:nth-child(even) { background: #fafcff; }
+  .expense-row:nth-child(even):hover { background: #f0f4ff; }
+
+  .expense-label {
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .expense-label.blank { color: var(--text-muted); font-style: italic; }
+  .expense-label .label-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 1px;
+  }
+
+  .expense-input-wrap {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 6px 6px;
+    gap: 4px;
+  }
+  .expense-input-wrap .prefix {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .expense-input-wrap input {
+    width: 100%;
+    border: 1.5px solid var(--gray-mid);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--blue-inp);
+    text-align: right;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: white;
+  }
+  .expense-input-wrap input:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(26,35,126,0.1);
+  }
+
+  .section-total {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    background: var(--gray-lt);
+    border-top: 2px solid var(--gray-mid);
+  }
+  .section-total .total-label {
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .section-total .total-val {
+    padding: 11px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .section-total.needs  .total-val { color: var(--green); }
+  .section-total.wants  .total-val { color: var(--amber); }
+  .section-total.savings .total-val { color: var(--navy); }
+
+  .add-row-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px dashed var(--gray-mid);
+    padding: 9px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .add-row-btn:hover { background: var(--gray-lt); color: var(--navy); }
+
+  /* ── STICKY SUMMARY PANEL ── */
+  .summary-panel {
+    position: sticky;
+    top: 16px;
+  }
+  .summary-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .summary-card-header {
+    background: var(--navy);
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .s-label { color: var(--text-muted); }
+  .summary-row .s-val {
+    font-family: 'DM Mono', monospace;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .summary-row.highlight {
+    background: var(--green-lt);
+    font-weight: 700;
+  }
+  .summary-row.highlight .s-label { color: var(--green); font-weight: 700; }
+  .summary-row.highlight .s-val   { color: var(--green); font-size: 16px; }
+  .summary-row.over {
+    background: var(--red-lt);
+  }
+  .summary-row.over .s-label { color: var(--red); font-weight: 700; }
+  .summary-row.over .s-val   { color: var(--red); font-size: 16px; font-weight: 700; }
+
+  /* ── PROGRESS BAR ── */
+  .budget-meter {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .meter-track {
+    height: 10px;
+    background: var(--gray-lt);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease, background 0.4s;
+    background: var(--green-mid);
+  }
+  .meter-fill.warn  { background: #f9a825; }
+  .meter-fill.over  { background: var(--red); }
+
+  /* ── 50/30/20 ── */
+  .rule-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .rule-header {
+    background: var(--purple);
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+  .rule-row {
+    padding: 10px 18px;
+    border-bottom: 1px solid #f0f0f0;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .rule-row:last-child { border-bottom: none; }
+  .rule-name { font-weight: 500; }
+  .rule-pct {
+    font-family: 'DM Mono', monospace;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: right;
+  }
+  .rule-status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-good  { background: var(--green-lt);  color: var(--green); }
+  .status-over  { background: var(--red-lt);    color: var(--red); }
+  .status-under { background: var(--navy-lt);   color: var(--navy); }
+  .status-empty { background: var(--gray-lt);   color: var(--text-muted); }
+
+  .rule-mini-bar {
+    height: 4px;
+    background: var(--gray-lt);
+    border-radius: 99px;
+    margin-top: 4px;
+    grid-column: 1 / -1;
+    position: relative;
+    overflow: visible;
+  }
+  .rule-mini-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    position: relative;
+  }
+  .rule-target-tick {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 12px;
+    background: #bbb;
+    border-radius: 1px;
+  }
+
+  /* ── FOOTER NOTE ── */
+  .footer-note {
+    background: #fff9c4;
+    border-left: 4px solid #f9a825;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #5d4037;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+  .footer-note strong { color: #4527a0; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>💰 My Future Budget — NYC</h1>
+  <p>Enter your income and expenses below. Everything updates in real time.</p>
+</div>
+
+<div class="container">
+
+  <div class="meta-row">
+    <div class="meta-field">
+      <label>Your Name</label>
+      <input type="text" placeholder="First Last" id="studentName">
+    </div>
+    <div class="meta-field">
+      <label>Your Career</label>
+      <input type="text" placeholder="e.g. Registered Nurse" id="careerField">
+    </div>
+  </div>
+
+  <div class="income-bar">
+    <label>📥 Monthly Take-Home Pay (after taxes)</label>
+    <div class="dollar-wrap">
+      <span>$</span>
+      <input type="number" id="income" placeholder="0" min="0" step="50">
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: Expense sections -->
+    <div class="expense-col">
+
+      <!-- NEEDS -->
+      <div class="section-card">
+        <div class="section-header needs">🏠 &nbsp;Needs — Essential Expenses</div>
+        <div id="needs-rows">
+          <div class="expense-row"><div class="expense-label">🏠 Rent<span class="label-hint">shared apt, outer borough ~$900–$1,400 | solo $2,500+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🔌 Utilities<span class="label-hint">electric, gas, internet — ~$100–$200</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🚌 Transportation<span class="label-hint">MetroCard $132 | with Uber add $30–$60</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">📱 Cell Phone<span class="label-hint">budget carrier $35–$50 | premium $90–$120</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">💊 Health Insurance &amp; Medical<span class="label-hint">employer plan $0–$200 | private $300–$500</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🎓 Student Loan Payment<span class="label-hint">average $200–$400/mo</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🧺 Laundry &amp; Household<span class="label-hint">laundromat, cleaning supplies — ~$30–$60</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="needs-inp" min="0" step="10" placeholder="0"></div></div>
+        </div>
+        <button class="add-row-btn" onclick="addRow('needs-rows','needs-inp')">+ Add expense</button>
+        <div class="section-total needs">
+          <div class="total-label">Total Needs</div>
+          <div class="total-val" id="needs-total">$0</div>
+        </div>
+      </div>
+
+      <!-- WANTS -->
+      <div class="section-card">
+        <div class="section-header wants">🎉 &nbsp;Wants — Lifestyle &amp; Fun</div>
+        <div id="wants-rows">
+          <div class="expense-row"><div class="expense-label">🛒 Groceries<span class="label-hint">budget $200–$300 | mid $350–$500 | premium $550+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🍽️ Eating Out &amp; Takeout<span class="label-hint">rarely $30–$75 | sometimes $150–$300 | often $400+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">☕ Coffee<span class="label-hint">home $10–$20 | Dunkin $30–$50 | Starbucks daily $80+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">💻 Subscriptions &amp; Streaming<span class="label-hint">1–2 services $10–$20 | full stack $70–$120</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">👟 Clothing &amp; Shopping<span class="label-hint">thrift $30–$50 | mid $75–$150 | splurge $200+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🎉 Going Out &amp; Nightlife<span class="label-hint">free events $20–$50 | bars/concerts $100–$200 | clubs $300+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🎬 Entertainment &amp; Activities<span class="label-hint">free museums $0–$20 | movies/bowling $40–$80 | Broadway $150+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">✈️ Travel / Vacation Fund<span class="label-hint">budget $50–$100 | domestic trips $150–$200 | international $300+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">💪 Gym &amp; Wellness<span class="label-hint">outside/free $0–$15 | Planet Fitness $25–$50 | Equinox $100+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">📚 Hobbies &amp; Personal Growth<span class="label-hint">free $0–$20 | courses/supplies $30–$80 | lessons $100+</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🐾 Pets<span class="label-hint">none/fish $0–$20 | cat $50–$100 | dog $200–$500</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="wants-inp" min="0" step="10" placeholder="0"></div></div>
+        </div>
+        <button class="add-row-btn" onclick="addRow('wants-rows','wants-inp')">+ Add expense</button>
+        <div class="section-total wants">
+          <div class="total-label">Total Wants</div>
+          <div class="total-val" id="wants-total">$0</div>
+        </div>
+      </div>
+
+      <!-- SAVINGS -->
+      <div class="section-card">
+        <div class="section-header savings">🏦 &nbsp;Savings — Building Your Future</div>
+        <div id="savings-rows">
+          <div class="expense-row"><div class="expense-label">🏦 Emergency Fund<span class="label-hint">goal: 3–6 months of expenses saved up</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="savings-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">📈 Retirement Savings (401k / IRA)<span class="label-hint">start small — even 3–5% of income matters</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="savings-inp" min="0" step="10" placeholder="0"></div></div>
+          <div class="expense-row"><div class="expense-label">🎯 Other Savings Goal<span class="label-hint">down payment, travel, big purchase</span></div><div class="expense-input-wrap"><span class="prefix">$</span><input type="number" class="savings-inp" min="0" step="10" placeholder="0"></div></div>
+        </div>
+        <button class="add-row-btn" onclick="addRow('savings-rows','savings-inp')">+ Add savings goal</button>
+        <div class="section-total savings">
+          <div class="total-label">Total Savings</div>
+          <div class="total-val" id="savings-total">$0</div>
+        </div>
+      </div>
+
+    </div><!-- /expense-col -->
+
+    <!-- RIGHT: Summary panel -->
+    <div class="summary-panel">
+
+      <div class="summary-card">
+        <div class="summary-card-header">📊 Budget Summary</div>
+
+        <div class="budget-meter">
+          <div class="meter-label">
+            <span>Spending vs. Income</span>
+            <span id="meter-pct">0%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span class="s-label">💰 Monthly Income</span>
+          <span class="s-val" id="sum-income" style="color:var(--green)">$0</span>
+        </div>
+        <div class="summary-row">
+          <span class="s-label">🏠 Total Needs</span>
+          <span class="s-val" id="sum-needs" style="color:var(--green)">$0</span>
+        </div>
+        <div class="summary-row">
+          <span class="s-label">🎉 Total Wants</span>
+          <span class="s-val" id="sum-wants" style="color:var(--amber)">$0</span>
+        </div>
+        <div class="summary-row">
+          <span class="s-label">🏦 Total Savings</span>
+          <span class="s-val" id="sum-savings" style="color:var(--navy)">$0</span>
+        </div>
+        <div class="summary-row" style="border-top:2px solid var(--gray-mid)">
+          <span class="s-label" style="color:var(--text);font-weight:600">Total Expenses</span>
+          <span class="s-val" id="sum-expenses" style="color:var(--text)">$0</span>
+        </div>
+        <div class="summary-row highlight" id="leftover-row">
+          <span class="s-label" id="leftover-label">💵 Money Left Over</span>
+          <span class="s-val" id="sum-leftover">$0</span>
+        </div>
+      </div>
+
+      <!-- 50/30/20 -->
+      <div class="rule-card">
+        <div class="rule-header">🎯 50 / 30 / 20 Rule</div>
+
+        <div class="rule-row" id="rule-needs">
+          <div>
+            <div class="rule-name">🏠 Needs</div>
+            <div class="rule-mini-bar">
+              <div class="rule-mini-fill" id="bar-needs" style="background:var(--green);width:0%"></div>
+              <div class="rule-target-tick" style="left:50%"></div>
+            </div>
+          </div>
+          <div class="rule-pct" id="pct-needs" style="color:var(--green)">0%</div>
+          <div class="rule-status status-empty" id="status-needs">target 50%</div>
+        </div>
+
+        <div class="rule-row" id="rule-wants">
+          <div>
+            <div class="rule-name">🎉 Wants</div>
+            <div class="rule-mini-bar">
+              <div class="rule-mini-fill" id="bar-wants" style="background:var(--amber);width:0%"></div>
+              <div class="rule-target-tick" style="left:30%"></div>
+            </div>
+          </div>
+          <div class="rule-pct" id="pct-wants" style="color:var(--amber)">0%</div>
+          <div class="rule-status status-empty" id="status-wants">target 30%</div>
+        </div>
+
+        <div class="rule-row" id="rule-savings">
+          <div>
+            <div class="rule-name">🏦 Savings</div>
+            <div class="rule-mini-bar">
+              <div class="rule-mini-fill" id="bar-savings" style="background:var(--navy);width:0%"></div>
+              <div class="rule-target-tick" style="left:20%"></div>
+            </div>
+          </div>
+          <div class="rule-pct" id="pct-savings" style="color:var(--navy)">0%</div>
+          <div class="rule-status status-empty" id="status-savings">target 20%</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <strong>💡 How to use this tool:</strong><br>
+        Enter your monthly take-home pay at the top, then fill in your estimated expenses.
+        Blue numbers are yours to change. The summary and 50/30/20 breakdown update automatically.
+        Add rows with the <strong>+ Add expense</strong> buttons. Expenses you don't have? Leave them at $0.
+      </div>
+
+    </div><!-- /summary-panel -->
+  </div><!-- /main-grid -->
+</div><!-- /container -->
+
+<script>
+  function fmt(n) {
+    return '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  }
+
+  function sumInputs(cls) {
+    return Array.from(document.querySelectorAll('.' + cls))
+      .reduce((s, el) => s + (parseFloat(el.value) || 0), 0);
+  }
+
+  function pctStatus(actual, target, id) {
+    const el = document.getElementById('status-' + id);
+    const income = parseFloat(document.getElementById('income').value) || 0;
+    if (!income) {
+      el.className = 'rule-status status-empty';
+      el.textContent = 'target ' + (target * 100) + '%';
+      return;
+    }
+    const diff = Math.abs(actual - target);
+    if (diff <= 0.05) {
+      el.className = 'rule-status status-good';
+      el.textContent = '✅ On Track';
+    } else if (actual > target) {
+      el.className = 'rule-status status-over';
+      el.textContent = '⚠️ Over';
+    } else {
+      el.className = 'rule-status status-under';
+      el.textContent = '💙 Under';
+    }
+  }
+
+  function update() {
+    const income   = parseFloat(document.getElementById('income').value) || 0;
+    const needs    = sumInputs('needs-inp');
+    const wants    = sumInputs('wants-inp');
+    const savings  = sumInputs('savings-inp');
+    const total    = needs + wants + savings;
+    const leftover = income - total;
+
+    // Totals
+    document.getElementById('needs-total').textContent    = fmt(needs);
+    document.getElementById('wants-total').textContent    = fmt(wants);
+    document.getElementById('savings-total').textContent  = fmt(savings);
+    document.getElementById('sum-income').textContent     = fmt(income);
+    document.getElementById('sum-needs').textContent      = fmt(needs);
+    document.getElementById('sum-wants').textContent      = fmt(wants);
+    document.getElementById('sum-savings').textContent    = fmt(savings);
+    document.getElementById('sum-expenses').textContent   = fmt(total);
+    document.getElementById('sum-leftover').textContent   = (leftover < 0 ? '-' : '') + fmt(leftover);
+
+    // Leftover row styling
+    const row = document.getElementById('leftover-row');
+    const lbl = document.getElementById('leftover-label');
+    if (leftover < 0) {
+      row.className = 'summary-row over';
+      lbl.textContent = '🚨 Over Budget By';
+    } else {
+      row.className = 'summary-row highlight';
+      lbl.textContent = '💵 Money Left Over';
+    }
+
+    // Meter
+    const usedPct = income > 0 ? Math.min(total / income, 1.5) : 0;
+    const meterFill = document.getElementById('meter-fill');
+    const meterPct  = document.getElementById('meter-pct');
+    meterFill.style.width = Math.min(usedPct * 100, 100) + '%';
+    meterPct.textContent = income > 0 ? Math.round((total / income) * 100) + '%' : '0%';
+    if (total > income) {
+      meterFill.className = 'meter-fill over';
+    } else if (total / income > 0.9) {
+      meterFill.className = 'meter-fill warn';
+    } else {
+      meterFill.className = 'meter-fill';
+    }
+
+    // 50/30/20
+    const pctNeeds   = income > 0 ? needs   / income : 0;
+    const pctWants   = income > 0 ? wants   / income : 0;
+    const pctSavings = income > 0 ? savings / income : 0;
+
+    document.getElementById('pct-needs').textContent   = Math.round(pctNeeds   * 100) + '%';
+    document.getElementById('pct-wants').textContent   = Math.round(pctWants   * 100) + '%';
+    document.getElementById('pct-savings').textContent = Math.round(pctSavings * 100) + '%';
+
+    document.getElementById('bar-needs').style.width   = Math.min(pctNeeds   * 100, 100) + '%';
+    document.getElementById('bar-wants').style.width   = Math.min(pctWants   * 100, 100) + '%';
+    document.getElementById('bar-savings').style.width = Math.min(pctSavings * 100, 100) + '%';
+
+    pctStatus(pctNeeds,   0.5, 'needs');
+    pctStatus(pctWants,   0.3, 'wants');
+    pctStatus(pctSavings, 0.2, 'savings');
+  }
+
+  function addRow(containerId, inputClass) {
+    const container = document.getElementById(containerId);
+    const row = document.createElement('div');
+    row.className = 'expense-row';
+    row.innerHTML = `
+      <div class="expense-input-wrap" style="padding-left:12px;grid-column:1">
+        <input type="text" placeholder="Expense name..." style="border:1.5px solid #e0e0e0;border-radius:6px;padding:6px 8px;font-family:'Space Grotesk',sans-serif;font-size:13px;color:#212121;width:100%;outline:none;background:white;">
+      </div>
+      <div class="expense-input-wrap">
+        <span class="prefix">$</span>
+        <input type="number" class="${inputClass}" min="0" step="10" placeholder="0">
+      </div>`;
+    container.appendChild(row);
+    row.querySelector('.' + inputClass).addEventListener('input', update);
+    row.querySelector('input[type="text"]').focus();
+  }
+
+  // Attach listeners
+  document.getElementById('income').addEventListener('input', update);
+  document.querySelectorAll('input[type="number"]').forEach(el => {
+    el.addEventListener('input', update);
+  });
+
+  update();
+</script>
+</body>
+</html>
